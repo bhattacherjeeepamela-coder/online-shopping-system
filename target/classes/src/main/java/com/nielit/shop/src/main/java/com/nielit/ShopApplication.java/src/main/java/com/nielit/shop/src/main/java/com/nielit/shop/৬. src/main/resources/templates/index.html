@@ -1,0 +1,114 @@
+html
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>An Online Shopping System | NIELIT B-Level</title>
+    <link href="https://jsdelivr.net" rel="stylesheet">
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-dark bg-primary px-4 mb-4">
+    <span class="navbar-brand fw-bold">🛒 AN ONLINE SHOPPING SYSTEM</span>
+    <span class="text-white small">Reg No: 919501 | Java Spring Boot + Relational DBMS</span>
+</nav>
+
+<div class="container">
+    <ul class="nav nav-tabs mb-4" id="myTab" role="tablist">
+        <li class="nav-item"><button class="nav-link active fw-bold" data-bs-toggle="tab" data-bs-target="#customer">1. Customer Storefront</button></li>
+        <li class="nav-item"><button class="nav-link fw-bold" data-bs-toggle="tab" data-bs-target="#seller">2. Seller Inventory</button></li>
+        <li class="nav-item"><button class="nav-link fw-bold" data-bs-toggle="tab" data-bs-target="#manager">3. Sales & Service Manager</button></li>
+    </ul>
+
+    <div class="tab-content">
+        <!-- CUSTOMER MODULE -->
+        <div class="tab-pane fade show active" id="customer">
+            <h5 class="mb-3">Available Products</h5>
+            <div class="row">
+                <div class="col-md-6 mb-3" th:each="p : ${products}">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <span class="badge bg-info text-dark mb-1" th:text="${p.category}"></span>
+                            <h5 class="card-title" th:text="${p.pdName}"></h5>
+                            <p class="text-muted small" th:text="${p.description}"></p>
+                            <p class="mb-2"><strong>Price: ₹<span th:text="${p.price}"></span></strong> | Stock: <span class="badge bg-success" th:text="${p.stockQty}"></span></p>
+                            <form action="/place-order" method="post" class="row g-2">
+                                <input type="hidden" name="pdId" th:value="${p.pdId}">
+                                <div class="col-4"><input type="text" name="customerName" class="form-control form-control-sm" placeholder="Your Name" required></div>
+                                <div class="col-3"><input type="number" name="quantity" value="1" min="1" class="form-control form-control-sm" required></div>
+                                <div class="col-3">
+                                    <select name="payMode" class="form-select form-select-sm">
+                                        <option>UPI</option><option>CARD</option><option>COD</option>
+                                    </select>
+                                </div>
+                                <div class="col-2"><button class="btn btn-primary btn-sm w-100">Buy</button></div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mt-3 p-3">
+                <h6>Raise Return / Refund Request (Service Ticket)</h6>
+                <form action="/file-complain" method="post" class="row g-2">
+                    <div class="col-md-3"><input type="number" name="orderId" class="form-control form-control-sm" placeholder="Order ID" required></div>
+                    <div class="col-md-3"><input type="text" name="customerName" class="form-control form-control-sm" placeholder="Customer Name" required></div>
+                    <div class="col-md-4"><input type="text" name="issueType" class="form-control form-control-sm" placeholder="Reason (e.g. Damaged Item)" required></div>
+                    <div class="col-md-2"><button class="btn btn-warning btn-sm w-100">Submit Ticket</button></div>
+                </form>
+            </div>
+        </div>
+
+        <!-- SELLER MODULE -->
+        <div class="tab-pane fade" id="seller">
+            <div class="card p-4 shadow-sm">
+                <h5>Add New Product to Catalog</h5>
+                <form action="/add-product" method="post" class="row g-3 mt-1">
+                    <div class="col-md-4"><input type="text" name="pdName" class="form-control" placeholder="Product Name" required></div>
+                    <div class="col-md-4"><input type="text" name="category" class="form-control" placeholder="Category (e.g. Electronics)" required></div>
+                    <div class="col-md-4"><input type="text" name="sellerName" class="form-control" placeholder="Seller Shop Name" required></div>
+                    <div class="col-md-6"><input type="text" name="description" class="form-control" placeholder="Specifications" required></div>
+                    <div class="col-md-3"><input type="number" name="price" class="form-control" placeholder="Price (₹)" required></div>
+                    <div class="col-md-3"><input type="number" name="stockQty" class="form-control" placeholder="Stock Quantity" required></div>
+                    <div class="col-12"><button class="btn btn-success">Save Product</button></div>
+                </form>
+            </div>
+        </div>
+
+        <!-- MANAGER MODULE -->
+        <div class="tab-pane fade" id="manager">
+            <div class="card p-3 mb-4 shadow-sm">
+                <h5>Orders & Payment Transactions (Sales Manager View)</h5>
+                <table class="table table-sm table-bordered mt-2">
+                    <thead class="table-dark"><tr><th>Order ID</th><th>Customer</th><th>Product</th><th>Qty</th><th>Total (₹)</th><th>Pay Mode</th><th>Transaction Ref</th></tr></thead>
+                    <tbody>
+                        <tr th:each="o : ${orders}">
+                            <td th:text="${o.orderId}"></td><td th:text="${o.customerName}"></td><td th:text="${o.productName}"></td>
+                            <td th:text="${o.quantity}"></td><td th:text="${o.totalAmt}"></td><td th:text="${o.payMode}"></td><td th:text="${o.transactionRef}"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card p-3 shadow-sm">
+                <h5>Complaints & Refund Approvals (Service Manager View)</h5>
+                <table class="table table-sm table-bordered mt-2">
+                    <thead class="table-dark"><tr><th>Ticket ID</th><th>Order ID</th><th>Customer</th><th>Issue</th><th>Status</th><th>Refund</th><th>Action</th></tr></thead>
+                    <tbody>
+                        <tr th:each="c : ${complains}">
+                            <td th:text="${c.complainId}"></td><td th:text="${c.orderId}"></td><td th:text="${c.customerName}"></td>
+                            <td th:text="${c.issueType}"></td><td th:text="${c.status}"></td><td th:text="${c.refundStatus}"></td>
+                            <td>
+                                <form th:action="@{'/approve-refund/' + ${c.complainId}}" method="post">
+                                    <button class="btn btn-sm btn-success" th:disabled="${c.refundStatus == 'REFUND_PROCESSED'}">Approve Refund</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://jsdelivr.net"></script>
+</body>
+</html>

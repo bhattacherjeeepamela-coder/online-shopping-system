@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>An Online Shopping System | NIELIT B-Level</title>
+    <style>
+        body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #f8fafc; margin: 0; color: #1e293b; }
+        .navbar { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #f8fafc; padding: 18px 36px; display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #d97706; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15); }
+        .navbar h2 { margin: 0; font-size: 21px; letter-spacing: 0.8px; font-weight: 700; color: #ffffff; }
+        .navbar span { font-size: 13px; color: #cbd5e1; background: rgba(255,255,255,0.08); padding: 6px 12px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.15); }
+        .container { max-width: 1120px; margin: 30px auto; padding: 0 20px; }
+        .tabs { display: flex; gap: 8px; border-bottom: 2px solid #e2e8f0; margin-bottom: 24px; }
+        .tab-btn { padding: 12px 22px; border: none; background: #e2e8f0; color: #475569; cursor: pointer; font-weight: 600; border-radius: 8px 8px 0 0; font-size: 14px; transition: all 0.2s; }
+        .tab-btn:hover { background: #cbd5e1; color: #0f172a; }
+        .tab-btn.active { background: #0f172a; color: #ffffff; border-top: 3px solid #d97706; }
+        .tab-pane { display: none; }
+        .tab-pane.active { display: block; }
+        .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+        .card { background: #ffffff; padding: 22px; border-radius: 10px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.06), 0 2px 4px -1px rgba(0, 0, 0, 0.04); border: 1px solid #e2e8f0; margin-bottom: 20px; transition: transform 0.2s, box-shadow 0.2s; }
+        .card:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08); }
+        .badge { background: #fef3c7; color: #b45309; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; border: 1px solid #fde68a; }
+        .badge-stock { background: #d1fae5; color: #065f46; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; border: 1px solid #a7f3d0; }
+        .price-tag { font-size: 16px; font-weight: 700; color: #0f172a; }
+        .form-row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+        input, select { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; flex: 1; background: #f8fafc; color: #1e293b; transition: border-color 0.2s; }
+        input:focus, select:focus { outline: none; border-color: #0f172a; background: #ffffff; }
+        .btn { padding: 9px 18px; border: none; border-radius: 6px; color: white; font-weight: 600; cursor: pointer; font-size: 13px; letter-spacing: 0.3px; transition: background 0.2s; }
+        .btn-primary { background: #1e3a8a; } .btn-primary:hover { background: #1e40af; }
+        .btn-success { background: #047857; } .btn-success:hover { background: #065f46; }
+        .btn-warning { background: #b45309; } .btn-warning:hover { background: #92400e; }
+        .btn:disabled { background: #94a3b8; cursor: not-allowed; }
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; border-radius: 8px; overflow: hidden; }
+        th { background: #0f172a; color: #f8fafc; padding: 12px; text-align: left; font-weight: 600; letter-spacing: 0.4px; }
+        td { padding: 11px 12px; border-bottom: 1px solid #e2e8f0; color: #334155; }
+        tr:hover td { background: #f1f5f9; }
+        h3, h4 { color: #0f172a; }
+    </style>
+</head>
+<body>
+<div class="navbar">
+    <h2>AN ONLINE SHOPPING SYSTEM</h2>
+    <span>Reg No: 919501 | Java Spring Boot &amp; Relational DBMS</span>
+</div>
+<div class="container">
+    <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('customer', this)">1. Customer Storefront</button>
+        <button class="tab-btn" onclick="showTab('seller', this)">2. Seller Inventory</button>
+        <button class="tab-btn" onclick="showTab('manager', this)">3. Sales &amp; Service Manager</button>
+    </div>
+
+    <div id="customer" class="tab-pane active">
+        <h3 style="margin-bottom: 16px; font-weight: 700;">Featured Product Catalog</h3>
+        <div class="grid">
+            <div class="card" th:each="p : ${products}">
+                <span class="badge" th:text="${p.category}"></span>
+                <h4 style="margin: 10px 0 6px; font-size: 17px;" th:text="${p.pdName}"></h4>
+                <p style="color:#64748b; font-size:13px; margin:0 0 12px; line-height: 1.4;" th:text="${p.description}"></p>
+                <p style="margin:0;"><span class="price-tag">Rs. <span th:text="${p.price}"></span></span> &nbsp;|&nbsp; Stock: <span class="badge-stock"><span th:text="${p.stockQty}"></span> Units</span></p>
+                <form action="/place-order" method="post" class="form-row">
+                    <input type="hidden" name="pdId" th:value="${p.pdId}">
+                    <input type="text" name="customerName" placeholder="Customer Name" required>
+                    <input type="number" name="quantity" value="1" min="1" style="max-width:65px;" required>
+                    <select name="payMode" style="max-width:95px;"><option>UPI</option><option>CARD</option><option>COD</option></select>
+                    <button class="btn btn-primary">Buy Now</button>
+                </form>
+            </div>
+        </div>
+        <div class="card" style="border-left: 4px solid #b45309;">
+            <h4 style="margin-top:0;">Raise Return / Refund Request (Service Ticket)</h4>
+            <form action="/file-complain" method="post" class="form-row">
+                <input type="number" name="orderId" placeholder="Order ID" required>
+                <input type="text" name="customerName" placeholder="Customer Name" required>
+                <input type="text" name="issueType" placeholder="Reason (e.g. Damaged Item)" required>
+                <button class="btn btn-warning">Submit Ticket</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="seller" class="tab-pane">
+        <div class="card" style="border-left: 4px solid #047857;">
+            <h4 style="margin-top:0;">Add New Product to Catalog</h4>
+            <form action="/add-product" method="post" class="form-row">
+                <input type="text" name="pdName" placeholder="Product Name" required>
+                <input type="text" name="category" placeholder="Category" required>
+                <input type="text" name="sellerName" placeholder="Seller Name" required>
+                <input type="text" name="description" placeholder="Specifications" required>
+                <input type="number" name="price" placeholder="Price (Rs.)" required>
+                <input type="number" name="stockQty" placeholder="Stock Qty" required>
+                <button class="btn btn-success">Save Product</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="manager" class="tab-pane">
+        <div class="card">
+            <h4 style="margin-top:0;">Orders &amp; Payment Transactions</h4>
+            <table>
+                <thead><tr><th>Order ID</th><th>Customer</th><th>Product</th><th>Qty</th><th>Total</th><th>Pay Mode</th><th>Transaction Ref</th></tr></thead>
+                <tbody><tr th:each="o : ${orders}"><td th:text="${o.orderId}"></td><td th:text="${o.customerName}"></td><td th:text="${o.productName}"></td><td th:text="${o.quantity}"></td><td th:text="${o.totalAmt}"></td><td th:text="${o.payMode}"></td><td th:text="${o.transactionRef}"></td></tr></tbody>
+            </table>
+        </div>
+        <div class="card">
+            <h4 style="margin-top:0;">Complaints &amp; Refund Approvals</h4>
+            <table>
+                <thead><tr><th>Ticket ID</th><th>Order ID</th><th>Customer</th><th>Issue</th><th>Status</th><th>Refund</th><th>Action</th></tr></thead>
+                <tbody><tr th:each="c : ${complains}"><td th:text="${c.complainId}"></td><td th:text="${c.orderId}"></td><td th:text="${c.customerName}"></td><td th:text="${c.issueType}"></td><td th:text="${c.status}"></td><td th:text="${c.refundStatus}"></td>
+                <td><form th:action="@{'/approve-refund/' + ${c.complainId}}" method="post"><button class="btn btn-success" th:disabled="${c.refundStatus == 'REFUND_PROCESSED'}">Approve Refund</button></form></td></tr></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script>
+function showTab(id, btn) {
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+}
+</script>
+</body>
+</html>
